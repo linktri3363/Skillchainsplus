@@ -53,6 +53,7 @@
             </text>
         </display>
         <modes>
+            <anchored>true</anchored>
             <pos>
                 <x>400</x>
                 <y>270</y>
@@ -69,8 +70,8 @@
     <linktri>
         <display>
             <pos>
-                <x>1383.4721679688</x>
-                <y>701.19384765625</y>
+                <x>1298.866760254</x>
+                <y>663.52513122559</y>
             </pos>
         </display>
         <modes>
