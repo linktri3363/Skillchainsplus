@@ -1349,7 +1349,8 @@ windower.register_event('logout', function()
     shutdown()
     check_weapon = nil
     info, resonating, buffs = {}, {}, {}
-    Display:hide()
+    Display:clear()
+    Display.modes:hide()
 end)
 
 -- ===========================================================================

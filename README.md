@@ -35,7 +35,7 @@ SC+  AUTO  BUDDY  MB
 | **Timer bar** | Red **Wait** until the window opens, green **Go!** while you can close, blue **Burst** after a closing skillchain |
 | **Properties** | Active skillchain properties, plus magic-burst elements from step 2 on |
 | **Closers** | Every weapon skill, Blue Magic spell or pet skill that continues the chain, highest level first. **»** in gold marks the one automation will use |
-| **Mode line** | `SC+` followed by every automation mode that is on. Hidden while nothing is on, unless it has a box (then it shows `SC+ idle`) |
+| **Mode line** | `SC+` followed by every automation mode that is on. Shows `SC+ idle` when nothing is on and a box is enabled; otherwise hidden while idle |
 
 ### Display commands
 
@@ -43,8 +43,8 @@ SC+  AUTO  BUDDY  MB
 |---|---|
 | `//sc move` | Toggles move mode. Drag the display and the mode line, then run `//sc move` again to save |
 | `//sc modes` | Shows or hides the mode line |
-| `//sc box [off\|10\|25\|50\|75\|100]` | Dark box behind the skillchain display at that opacity. With no value it steps through off → 10 → 25 → 50 → 75 → 100. Off by default. The box is a fixed size, big enough for the most the display can show |
-| `//sc box modes [...]` | Same for the mode line. When the mode line has no box, it's hidden while no modes are on; with a box it shows `SC+ idle` |
+| `//sc box [off\|10\|25\|50\|75\|100]` | Dark box behind the skillchain display at that opacity. With no value it steps through off → 10 → 25 → 50 → 75 → 100. Off by default. The box is a fixed size, big enough for the most the display can show, and stays up between skillchains |
+| `//sc box modes [...]` | Same for the mode line. With either box on, the mode line always shows, reading `SC+ idle` when no modes are on. With both off, it's hidden while no modes are on |
 | `//sc modes attach` | Puts the mode line back above the skillchain display (it follows the display until you drag it away) |
 | `//sc font <name>` | Font (default `Arial`) |
 | `//sc size <n>` | Font size (default `10`) |
