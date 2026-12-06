@@ -68,6 +68,30 @@ local function new_text(style, scale)
     })
 end
 
+-- Solid backing box (a Windower primitive with no texture)
+local box_count = 0
+local function new_box()
+    box_count = box_count + 1
+    local name = ('scplus_box_%d'):format(box_count)
+    windower.prim.create(name)
+    windower.prim.set_color(name, 0, 10, 10, 20)
+    windower.prim.set_visibility(name, false)
+    local b = {name = name, shown = false}
+    function b:place(x, y, w, h, opacity)
+        windower.prim.set_position(self.name, x, y)
+        windower.prim.set_size(self.name, w, h)
+        windower.prim.set_color(self.name, math.floor(255 * opacity / 100 + 0.5), 10, 10, 20)
+    end
+    function b:show() if not self.shown then windower.prim.set_visibility(self.name, true); self.shown = true end end
+    function b:hide() if self.shown then windower.prim.set_visibility(self.name, false); self.shown = false end end
+    function b:visible() return false end -- never a drag handle
+    function b:hover() return false end
+    function b:destroy() windower.prim.delete(self.name) end
+    return b
+end
+
+local BOX_PAD = 6
+
 local function new_image(file, w, h, rgb, alpha)
     return images.new({
         pos        = {x = 0, y = 0},
@@ -95,6 +119,11 @@ function Display:init(settings)
     self.bar_w = st.bar_width
     self.bar_h = st.font_size + 6
     self.line_h = st.font_size + 8
+    self.row_h  = math.floor(st.font_size * 1.6 + 4.5) -- one line of the closer list
+
+    -- Boxes first so they draw underneath everything else
+    self.main_box  = new_box()
+    self.modes_box = new_box()
 
     self.header   = new_text(st, 1)
     self.bar_bg   = new_image('bg_body.png', self.bar_w, self.bar_h, {0, 0, 0}, 170)
@@ -105,10 +134,25 @@ function Display:init(settings)
     self.ws_props = new_text(st, 0.95)
     self.modes    = new_text(st, 0.9)
 
-    self.main_group  = {self.header, self.bar_bg, self.bar_fg, self.timer, self.props, self.ws_names, self.ws_props}
-    self.modes_group = {self.modes}
-    self.elements = {self.header, self.bar_bg, self.bar_fg, self.timer, self.props,
+    self.main_group  = {self.main_box, self.header, self.bar_bg, self.bar_fg, self.timer, self.props, self.ws_names, self.ws_props}
+    self.modes_group = {self.modes_box, self.modes}
+    self.elements = {self.main_box, self.modes_box, self.header, self.bar_bg, self.bar_fg, self.timer, self.props,
                      self.ws_names, self.ws_props, self.modes}
+end
+
+-- Fixed box sizes: big enough for the most the display can ever show
+function Display:box_width()
+    local list_w = math.floor(self.bar_w * 0.62 + self.style.font_size * 11)
+    return math.max(self.bar_w, list_w) + BOX_PAD * 2
+end
+
+function Display:main_box_height()
+    local rows = self.style.max_rows or 8
+    return self.line_h + self.bar_h + 4 + self.line_h + rows * self.row_h + BOX_PAD * 2
+end
+
+local function box_opacity(value)
+    return tonumber(value) or 0
 end
 
 -- ---------------------------------------------------------------------------
@@ -131,6 +175,14 @@ function Display:render(view)
     local pos = self.settings.display.pos
     local x, y = pos.x, pos.y
     local show = view.show or {}
+
+    local opacity = box_opacity(self.settings.box.main)
+    if opacity > 0 then
+        self.main_box:place(x - BOX_PAD, y - BOX_PAD, self:box_width(), self:main_box_height(), opacity)
+        self.main_box:show()
+    else
+        self.main_box:hide()
+    end
 
     -- Header: Step 2 -> Savage Blade
     if show.step and view.step then
@@ -217,7 +269,13 @@ end
 function Display:render_modes(active)
     if not self.modes then return end
     local cfg = self.settings.modes
-    if not cfg.show then self.modes:hide() return end
+    local opacity = box_opacity(self.settings.box.modes)
+    -- Hidden when off, or when idle without a box behind it
+    if not cfg.show or (#active == 0 and opacity == 0) then
+        self.modes:hide()
+        self.modes_box:hide()
+        return
+    end
     local parts = {cs(COL.header, 'SC+')}
     if #active == 0 then
         parts[2] = cs(COL.dim, 'idle')
@@ -228,6 +286,12 @@ function Display:render_modes(active)
     local x, y = self:modes_pos()
     self.modes:pos(x, y)
     self.modes:show()
+    if opacity > 0 then
+        self.modes_box:place(x - BOX_PAD, y - BOX_PAD / 2, self:box_width(), self.row_h + BOX_PAD, opacity)
+        self.modes_box:show()
+    else
+        self.modes_box:hide()
+    end
 end
 
 -- ---------------------------------------------------------------------------
@@ -257,7 +321,8 @@ function Display:modes_pos()
     local cfg = self.settings.modes
     if cfg.anchored ~= false then
         local pos = self.settings.display.pos
-        return pos.x, pos.y - self.line_h - 2
+        -- clear of the main box's top padding so the two boxes never overlap
+        return pos.x, pos.y - self.row_h - BOX_PAD * 2
     end
     return cfg.pos.x, cfg.pos.y
 end

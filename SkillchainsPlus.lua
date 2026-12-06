@@ -214,6 +214,9 @@ default.aeonic = false
 default.display = {pos = {x = 400, y = 300}}
 default.modes   = {show = true, anchored = true, pos = {x = 400, y = 270}}
 default.style   = {font = 'Arial', font_size = 10, bar_width = 220, max_rows = 8}
+default.box     = {main = 0, modes = 0} -- backing box opacity in %, 0 = off
+
+local BOX_STEPS = {0, 10, 25, 50, 75, 100}
 
 settings = config.load(default)
 
@@ -1144,9 +1147,39 @@ local function restyle(key, value)
     say(('Style: %s %d, bar %d'):format(settings.style.font, settings.style.font_size, settings.style.bar_width))
 end
 
+local function set_box(args)
+    local which, value = 'main', args[1]
+    if value and (value:lower() == 'modes' or value:lower() == 'main') then
+        which, value = value:lower(), args[2]
+    end
+    local current = tonumber(settings.box[which]) or 0
+    local new
+    if not value then
+        for i, step in ipairs(BOX_STEPS) do
+            if step == current then new = BOX_STEPS[i % #BOX_STEPS + 1] end
+        end
+        new = new or 0
+    elseif value:lower() == 'off' then
+        new = 0
+    else
+        new = tonumber((value:gsub('%%', '')))
+        local valid = false
+        for _, step in ipairs(BOX_STEPS) do valid = valid or step == new end
+        if not valid then
+            return say('Usage: //sc box [modes] <off|10|25|50|75|100>')
+        end
+    end
+    settings.box[which] = new
+    config.save(settings)
+    last_modes = nil
+    if moving then Display:demo() end
+    say(('%s box: %s'):format(which == 'main' and 'Skillchain' or 'Mode line', new == 0 and 'off' or new .. '% opaque'))
+end
+
 local HELP = {
     'SkillchainsPlus v' .. _addon.version .. ' - //sc <command>',
-    ' Display: move | modes [attach] | font <name> | size <n> | width <n> | save [all]',
+    ' Display: move | modes [attach] | box [modes] [off|10|25|50|75|100]',
+    '          font <name> | size <n> | width <n> | save [all]',
     '          burst | props | step | timer | weapon | spell | pet | aeonic',
     ' Main:    auto | spam | cleave | autonuke | status | reload',
     ' Modify:  mb | am | buddy | prefer | strict | endless | ultimate | open | close',
@@ -1187,6 +1220,9 @@ windower.register_event('addon command', function(cmd, ...)
         config.save(settings)
         last_modes = nil
         if moving then Display:demo() end
+
+    elseif cmd == 'box' then
+        set_box(args)
 
     elseif cmd == 'font' or cmd == 'size' or cmd == 'width' then
         if args[1] then restyle(cmd, table.concat(args, ' ')) else say('Usage: //sc ' .. cmd .. ' <value>') end
