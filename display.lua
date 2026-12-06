@@ -158,7 +158,19 @@ end
 -- ---------------------------------------------------------------------------
 -- Main group
 -- ---------------------------------------------------------------------------
+-- Idle: hide the skillchain text, but keep the box up if one is set
 function Display:hide()
+    for _, e in ipairs(self.main_group or {}) do e:hide() end
+    local opacity = box_opacity(self.settings and self.settings.box.main)
+    if opacity > 0 and self.main_box then
+        local pos = self.settings.display.pos
+        self.main_box:place(pos.x - BOX_PAD, pos.y - BOX_PAD, self:box_width(), self:main_box_height(), opacity)
+        self.main_box:show()
+    end
+end
+
+-- Fully hidden, box included (logout / unload)
+function Display:clear()
     for _, e in ipairs(self.main_group or {}) do e:hide() end
 end
 
@@ -270,8 +282,9 @@ function Display:render_modes(active)
     if not self.modes then return end
     local cfg = self.settings.modes
     local opacity = box_opacity(self.settings.box.modes)
-    -- Hidden when off, or when idle without a box behind it
-    if not cfg.show or (#active == 0 and opacity == 0) then
+    local any_box = opacity > 0 or box_opacity(self.settings.box.main) > 0
+    -- Hidden when off, or when idle with no box on
+    if not cfg.show or (#active == 0 and not any_box) then
         self.modes:hide()
         self.modes_box:hide()
         return
