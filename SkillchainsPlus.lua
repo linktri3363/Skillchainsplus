@@ -185,6 +185,7 @@ local ws_cache, range_cache = {}, {}
 local targ_id
 local next_frame = os.clock()
 local moving, drag = false, nil
+local preview_until = 0 -- show a sample display briefly after a style change
 local last_modes
 
 local function say(msg)
@@ -726,6 +727,13 @@ windower.register_event('prerender', function()
     if not player or now <= current_frame + interval then return end
     current_frame = now
 
+    local demo = moving or now < preview_until
+    if preview_until > 0 and not demo then
+        preview_until = 0
+        Display:hide()
+        last_modes = nil
+    end
+
     for k, v in pairs(resonating) do
         if v.times - now + 10 < 0 then resonating[k] = nil end
     end
@@ -809,7 +817,7 @@ windower.register_event('prerender', function()
 
         st.faw = m.autonuke and ((reson.delay - now) < 1 or reson.step > 1) or false
 
-        if not moving then
+        if not demo then
             local job = info.job
             local elements
             if reson.step > 1 and settings.Show.burst[job] then
@@ -841,7 +849,7 @@ windower.register_event('prerender', function()
             end
         end
 
-    elseif not moving then
+    elseif not demo then
         autosc, petsc, automb, st.faw = nil, nil, nil, false
         Display:hide()
         if mid_fight and m.auto and can_act and not m.close then
@@ -883,7 +891,7 @@ windower.register_event('prerender', function()
         end
     end
 
-    if not moving then render_modes() end
+    if not demo then render_modes() end
 end)
 
 -- ===========================================================================
@@ -1172,7 +1180,8 @@ local function set_box(args)
     settings.box[which] = new
     config.save(settings)
     last_modes = nil
-    if moving then Display:demo() end
+    preview_until = os.clock() + 4
+    Display:demo()
     say(('%s box: %s'):format(which == 'main' and 'Skillchain' or 'Mode line', new == 0 and 'off' or new .. '% opaque'))
 end
 
