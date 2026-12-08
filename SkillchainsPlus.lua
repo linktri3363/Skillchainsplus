@@ -215,7 +215,7 @@ default.aeonic = false
 default.display = {pos = {x = 400, y = 300}}
 default.modes   = {show = true, anchored = true, pos = {x = 400, y = 270}}
 default.style   = {font = 'Arial', font_size = 10, bar_width = 220, max_rows = 8}
-default.box     = {main = 0, modes = 0} -- backing box opacity in %, 0 = off
+default.box     = {main = 0, modes = 0, autohide = false} -- opacity in %, 0 = off
 
 local BOX_STEPS = {0, 10, 25, 50, 75, 100}
 
@@ -1156,6 +1156,12 @@ local function restyle(key, value)
 end
 
 local function set_box(args)
+    if args[1] and args[1]:lower() == 'autohide' then
+        settings.box.autohide = not settings.box.autohide
+        config.save(settings)
+        last_modes = nil
+        return say('Box auto-hide: ' .. (settings.box.autohide and 'on (boxes hide when idle)' or 'off (boxes stay up when idle)'))
+    end
     local which, value = 'main', args[1]
     if value and (value:lower() == 'modes' or value:lower() == 'main') then
         which, value = value:lower(), args[2]
@@ -1187,7 +1193,7 @@ end
 
 local HELP = {
     'SkillchainsPlus v' .. _addon.version .. ' - //sc <command>',
-    ' Display: move | modes [attach] | box [modes] [off|10|25|50|75|100]',
+    ' Display: move | modes [attach] | box [modes] [off|10|25|50|75|100] | box autohide',
     '          font <name> | size <n> | width <n> | save [all]',
     '          burst | props | step | timer | weapon | spell | pet | aeonic',
     ' Main:    auto | spam | cleave | autonuke | status | reload',

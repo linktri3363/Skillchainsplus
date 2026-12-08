@@ -45,6 +45,7 @@ SC+  AUTO  BUDDY  MB
 | `//sc modes` | Shows or hides the mode line |
 | `//sc box [off\|10\|25\|50\|75\|100]` | Dark box behind the skillchain display at that opacity. With no value it steps through off → 10 → 25 → 50 → 75 → 100. Off by default. The box is a fixed size, big enough for the most the display can show, and stays up between skillchains |
 | `//sc box modes [...]` | Same for the mode line. With either box on, the mode line always shows, reading `SC+ idle` when no modes are on. With both off, it's hidden while no modes are on |
+| `//sc box autohide` | Toggles hiding the boxes (and the `SC+ idle` line) when nothing is happening, like the display without a box. Off by default |
 | `//sc modes attach` | Puts the mode line back above the skillchain display (it follows the display until you drag it away) |
 | `//sc font <name>` | Font (default `Arial`) |
 | `//sc size <n>` | Font size (default `10`) |
