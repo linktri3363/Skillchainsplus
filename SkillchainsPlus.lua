@@ -1153,7 +1153,9 @@ local function apply_properties(target, resource, action_id, properties, delay, 
     local clock = os.clock()
     resonating[target] = {
         res = resource, id = action_id, active = properties,
-        start = clock, delay = clock + delay, times = clock + delay + 8 - step,
+        -- The window shrinks by 1s per step; keep at least 1s so long chains (e.g. on
+        -- training dummies) are still tracked past step 7
+        start = clock, delay = clock + delay, times = clock + delay + math.max(8 - step, 1),
         step = step, closed = closed, bound = bound,
     }
     if target == targ_id then
