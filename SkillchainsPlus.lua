@@ -56,7 +56,7 @@ rangedws = S{'Flaming Arrow','Piercing Arrow','Dulling Arrow','Sidewinder','Blas
 ignoretp = S{}
 
 -- Sleep, Petrify, Stun, Charm, Amnesia, Charm, Sleep, Terror, Impairment
-local WS_BLOCK = S{2,7,10,14,16,17,19,28,156}
+local WS_BLOCK = S{2,7,10,14,16,17,19,28,261}
 
 local message_ids    = S{110,185,187,317,802}
 local skillchain_ids = S{288,289,290,291,292,293,294,295,296,297,298,299,300,301,
@@ -196,7 +196,8 @@ end
 
 -- Clears transient automation state (cooldowns, chosen weaponskills); modes are untouched
 function reset_state()
-    st = {
+    local debug = st and st.debug
+    st = {debug = debug,
         disabled = false, amthree = false, tagin = false, nuking = false, started = false,
         wsdelay = false, tpdelay = false, petdelay = false, caffdelay = false,
         sicdelay = 0, bpdelay = 0, faw = false,
@@ -1000,6 +1001,28 @@ windower.register_event('prerender', function()
     -- Spam / cleave. If the last weapon skill left properties that are still in their red
     -- "Wait" phase, hold until the window opens so back-to-back weapon skills still chain.
     local in_wait = reson and not reson.closed and timer > 0 and now < reson.delay
+
+    -- //sc debug: say in chat why spam is holding, whenever the reason changes
+    if st.debug and m.spam then
+        local why
+        if not targ then why = 'no target'
+        elseif not mid_fight then why = ('target HP is %d%% (spam waits until it is below 100%%)'):format(targ.hpp)
+        elseif not engaged then why = 'not engaged'
+        elseif st.disabled then why = 'a debuff is blocking weapon skills'
+        elseif not in_range then why = ('out of range (%.1f / %.1f yalms)'):format(mobdist, wsdist)
+        elseif in_wait then why = ('waiting for the skillchain window (step %d)'):format(reson.step)
+        elseif st.await_tp then why = 'waiting for TP to update after the last weapon skill'
+        elseif st.tpdelay then why = 'short cooldown after the last weapon skill'
+        elseif (m.whilecasting or m.whilereadies) and wstrigger ~= 0 then why = 'waiting for the mob to cast or ready a move'
+        elseif tp < 1000 then why = ('TP %d'):format(tp)
+        elseif m.cleave and not aoews then why = 'no usable weapon skill in cleavews'
+        elseif not m.cleave and not zergws then why = 'no usable weapon skill in spamws'
+        else why = 'ready' end
+        if why ~= st.debug_last then
+            st.debug_last = why
+            say(('[debug] %.1f  %s'):format(now, why))
+        end
+    end
     if mid_fight and m.spam and engaged and not st.disabled and in_range and not in_wait then
         local gated = m.whilecasting or m.whilereadies
         if not gated or wstrigger == 0 then
@@ -1399,6 +1422,11 @@ windower.register_event('addon command', function(cmd, ...)
         settings.keep_modes = not settings.keep_modes
         config.save(settings)
         say('Modes ' .. (settings.keep_modes and 'stay on' or 'reset') .. ' when you zone.')
+
+    elseif cmd == 'debug' then
+        st.debug = not st.debug
+        st.debug_last = nil
+        say('Debug ' .. (st.debug and 'on: spam mode will say in chat why it is holding.' or 'off.'))
 
     elseif cmd == 'import' then
         import_legacy()
