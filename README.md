@@ -3,6 +3,8 @@
 **Skillchain display and automation for Windower 4.**
 Based on Ivaar's *SkillChains*, extended by Cypan, and maintained by Linktri @ Asura.
 
+> 📖 **New here?** The [User Manual](MANUAL.md) walks through everything end to end: the display, how the automation decides, every mode, and setting up your jobs.
+
 SkillchainsPlus tracks skillchain properties on your target and shows the open window, the burst elements, and every weapon skill you have that can close the chain. You can also let it run skillchains, magic bursts and Chain Affinity for you.
 
 ---
