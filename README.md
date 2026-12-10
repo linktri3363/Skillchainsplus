@@ -3,15 +3,17 @@
 **Skillchain display and automation for Windower 4.**
 Based on Ivaar's *SkillChains*, extended by Cypan, and maintained by Linktri @ Asura.
 
+> 📖 **New here?** The [User Manual](MANUAL.md) walks through everything end to end: the display, how the automation decides, every mode, and setting up your jobs.
+
 SkillchainsPlus tracks skillchain properties on your target and shows the open window, the burst elements, and every weapon skill you have that can close the chain. You can also let it run skillchains, magic bursts and Chain Affinity for you.
 
 ---
 
 ## Installation
 
-1. Copy the whole folder to `Windower/addons/SkillchainsPlus/`. You need every file: `SkillchainsPlus.lua`, `display.lua`, `nukes.lua`, `skills.lua`, `images/`, and `data/`.
+1. Copy the whole folder to `Windower/addons/SkillchainsPlus/`. You need every file: `SkillchainsPlus.lua`, `display.lua`, `jobs.lua`, `nukes.lua`, `skills.lua`, `images/`, and `data/`.
 2. `//lua load skillchainsplus`
-3. On first load, the addon creates `<YourCharacter>.lua` in the addon folder from `data/auto.lua`. Edit that file to set each job's weapon skills (see [Job configuration](#job-configuration)).
+3. On first load, the addon creates `data/<YourCharacter>_jobs.lua`, your job setup file (see [Job configuration](#job-configuration)). If you used an earlier version, your old `<YourCharacter>.lua` is converted into it automatically.
 
 ---
 
@@ -45,6 +47,7 @@ SC+  AUTO  BUDDY  MB
 | `//sc modes` | Shows or hides the mode line |
 | `//sc box [off\|10\|25\|50\|75\|100]` | Dark box behind the skillchain display at that opacity. With no value it steps through off → 10 → 25 → 50 → 75 → 100. Off by default. The box is a fixed size, big enough for the most the display can show, and stays up between skillchains |
 | `//sc box modes [...]` | Same for the mode line. With either box on, the mode line always shows, reading `SC+ idle` when no modes are on. With both off, it's hidden while no modes are on |
+| `//sc box autohide` | Toggles hiding the boxes (and the `SC+ idle` line) when nothing is happening, like the display without a box. Off by default |
 | `//sc modes attach` | Puts the mode line back above the skillchain display (it follows the display until you drag it away) |
 | `//sc font <name>` | Font (default `Arial`) |
 | `//sc size <n>` | Font size (default `10`) |
@@ -68,6 +71,8 @@ SC+  AUTO  BUDDY  MB
 | `//sc autonuke` | Casts a magic burst during the burst window |
 | `//sc status` | Lists active modes in chat |
 | `//sc reload` | Reloads the addon and resets all modes |
+| `//sc keepmodes` | Toggles whether modes stay on when you zone (on by default) |
+| `//sc import` | Rebuilds your job setup file from your old `<YourCharacter>.lua` |
 
 ### Modifiers
 
@@ -121,7 +126,7 @@ When buddy mode is on, each of your characters tells the others when its Afterma
 
 ## Job configuration
 
-Your `<YourCharacter>.lua` defines the following for each job:
+`data/<YourCharacter>_jobs.lua` defines the following for each job:
 
 | Setting | Used for |
 |---|---|
@@ -137,7 +142,7 @@ Your `<YourCharacter>.lua` defines the following for each job:
 
 Each list is checked in order, and the first one you can use right now is picked. You can list several weapon skills to cover different weapons.
 
-The bottom of the file also sets `fastcast` (the delay before an autonuke), `bursttime`, `tagdelay` and `nukeswap`, a GearSwap command to send before a magic burst.
+Each job can also set `fastcast` (the delay before an autonuke) and `nukeswap` (a GearSwap command to send before a magic burst). Shared timings such as `bursttime` and `tagdelay` are in the `general` section. After editing, run `//sc reload`.
 
 ---
 
