@@ -607,7 +607,7 @@ function perform_ws(name)
         -- The client's TP lags behind the server for a couple of seconds after a weapon skill.
         -- Don't try again until TP has actually dropped, or we'd get "Unable to use weapon skill."
         local p = windower.ffxi.get_player()
-        st.await_tp, st.await_from, st.await_since = true, p and p.vitals.tp or 0, os.clock()
+        st.await_tp, st.await_from, st.await_since, st.await_landed = true, p and p.vitals.tp or 0, os.clock(), nil
     else
         say('Unknown weapon skill: ' .. name)
     end
@@ -863,8 +863,12 @@ windower.register_event('prerender', function()
     end
 
     local tp, status = player.vitals.tp, player.status
-    if st.await_tp and (tp < (st.await_from or 0) or now - (st.await_since or 0) > 4) then
-        st.await_tp = false
+    -- Ready for the next weapon skill once TP has visibly dropped, or 1s after the server
+    -- confirms ours landed (covers TP that refills instantly), or after 3s as a fallback
+    if st.await_tp and (tp < (st.await_from or 0)
+            or (st.await_landed and now - st.await_landed > 1)
+            or now - (st.await_since or 0) > 3) then
+        st.await_tp, st.await_landed = false, nil
     end
     st.disabled = blocked_by(player.buffs)
     st.amthree = m.am and not list_has(player.buffs, 272)
@@ -993,8 +997,10 @@ windower.register_event('prerender', function()
         end
     end
 
-    -- Spam / cleave
-    if mid_fight and m.spam and engaged and not st.disabled and in_range then
+    -- Spam / cleave. If the last weapon skill left properties that are still in their red
+    -- "Wait" phase, hold until the window opens so back-to-back weapon skills still chain.
+    local in_wait = reson and not reson.closed and timer > 0 and now < reson.delay
+    if mid_fight and m.spam and engaged and not st.disabled and in_range and not in_wait then
         local gated = m.whilecasting or m.whilereadies
         if not gated or wstrigger == 0 then
             if st.amthree then
@@ -1136,6 +1142,9 @@ local function action_handler(act)
     if not categories:contains(category) or act.param == 0 then return end
 
     local actor = actionpacket:get_id()
+    if actor == info.player and category == 'weaponskill_finish' and st.await_tp then
+        st.await_landed = os.clock()
+    end
     local target = actionpacket:get_targets()()
     local action = target:get_actions()()
     local message_id = action:get_message_id()
