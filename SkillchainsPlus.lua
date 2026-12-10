@@ -837,6 +837,17 @@ local function render_modes()
     end
 end
 
+-- The weapon skill the active mode will use next, for the gold » on the display
+function marked_ws()
+    if m.spam then
+        if st.amthree and amws then return amws end
+        if m.cleave then return aoews end
+        if m.starter and not st.started then return initws end
+        return zergws
+    end
+    return autosc
+end
+
 -- ===========================================================================
 -- Main loop
 -- ===========================================================================
@@ -962,7 +973,7 @@ windower.register_event('prerender', function()
                 step = reson.step, name = res[reson.res][reson.id].name,
                 phase = phase, remaining = remaining, frac = frac,
                 props = not reson.bound and reson.active or nil, bound = reson.bound,
-                elements = elements, entries = reson.entries, chosen = autosc,
+                elements = elements, entries = reson.entries, chosen = marked_ws(),
                 show = {step = settings.Show.step[job], timer = settings.Show.timer[job],
                         props = settings.Show.props[job], burst = settings.Show.burst[job]},
             })
