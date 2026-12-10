@@ -818,8 +818,10 @@ end
 
 local function active_mode_labels()
     local out = {}
+    -- Cleave and the while-casting/readying modes are kinds of spam, so SPAM isn't shown with them
+    local spam_variant = m.cleave or m.whilecasting or m.whilereadies
     for _, def in ipairs(MODES) do
-        if m[def.key] then out[#out + 1] = def.label end
+        if m[def.key] and not (def.key == 'spam' and spam_variant) then out[#out + 1] = def.label end
     end
     return out
 end
