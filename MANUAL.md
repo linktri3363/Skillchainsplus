@@ -402,6 +402,8 @@ Put these in an in-game macro to trigger the addon by hand:
 | `/console sc autoburst` | Casts the magic burst for the current skillchain |
 | `/console sc spamskill` | Uses your `spamws` once |
 
+> ⚠️ **Use macros at your own risk.** In-game macros are saved to Square Enix's servers, not just your PC. Using third-party tools like Windower and its addons is against FFXI's Terms of Service and can lead to action against your account. A saved macro containing `/console sc ...` lines is a stored record that you're using one. If you'd rather not leave that trail, type the commands in chat or bind them in a Windower script or keybind (e.g. `bind` in `Windower\scripts\init.txt`) instead, since those stay on your PC.
+
 ---
 
 ## 15. Example setups
