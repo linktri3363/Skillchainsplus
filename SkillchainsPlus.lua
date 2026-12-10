@@ -135,7 +135,8 @@ local blue_magic_properties = {
 -- modes forced when this one turns on.
 local MODES = {
     {key='auto',         label='AUTO',    desc='Auto Skillchain',       on={spam=false}},
-    {key='spam',         label='SPAM',    desc='Spam Weaponskill',      on={auto=false, open=false, close=false}},
+    {key='spam',         label='SPAM',    desc='Spam Weaponskill',      on={auto=false, open=false, close=false},
+                                                                         off={cleave=false, whilecasting=false, whilereadies=false}},
     {key='cleave',       label='CLEAVE',  desc='Cleave Weaponskill',    on={spam=true, auto=false, open=false, close=false}},
     {key='mb',           label='MB',      desc='MB Skillchain'},
     {key='am',           label='AM3',     desc='Aftermath Skillchain'},
@@ -588,7 +589,7 @@ end
 function perform_ws(name)
     if not name then return end
     name = name:gsub('[ \t]+%f[\r\n%z]', '')
-    if st.tpdelay then return end
+    if st.tpdelay or st.await_tp then return end
 
     if info.job == 'BLU' and is_chain_affinity_spell(name) then
         if has_blu_spell(name) then
@@ -603,6 +604,10 @@ function perform_ws(name)
     if has_ws(name) then
         windower.send_command('input /ws "' .. name .. '" <t>')
         ws_delay()
+        -- The client's TP lags behind the server for a couple of seconds after a weapon skill.
+        -- Don't try again until TP has actually dropped, or we'd get "Unable to use weapon skill."
+        local p = windower.ffxi.get_player()
+        st.await_tp, st.await_from, st.await_since = true, p and p.vitals.tp or 0, os.clock()
     else
         say('Unknown weapon skill: ' .. name)
     end
@@ -856,6 +861,9 @@ windower.register_event('prerender', function()
     end
 
     local tp, status = player.vitals.tp, player.status
+    if st.await_tp and (tp < (st.await_from or 0) or now - (st.await_since or 0) > 4) then
+        st.await_tp = false
+    end
     st.disabled = blocked_by(player.buffs)
     st.amthree = m.am and not list_has(player.buffs, 272)
     update_party_tag(now, tp)
@@ -1222,6 +1230,9 @@ local function toggle_mode(key)
     m[key] = on
     if on and def.on then
         for k, v in pairs(def.on) do m[k] = v end
+    end
+    if not on and def.off then
+        for k, v in pairs(def.off) do m[k] = v end
     end
     if not on and key == 'buddy' then st.tagin = false end
     if not on and key == 'autonuke' then st.nuking = false end
