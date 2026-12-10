@@ -28,7 +28,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 _addon.author  = 'Ivaar, Cypan, Linktri'
 _addon.command = 'sc'
 _addon.name    = 'SkillchainsPlus'
-_addon.version = '3.0'
+_addon.version = '3.1'
 
 require('luau')
 require('pack')
@@ -39,6 +39,7 @@ nukes   = require('nukes')
 skills  = require('skills')
 res     = require('resources')
 Display = require('display')
+jobs    = require('jobs')
 
 -- ===========================================================================
 -- Static data
@@ -192,8 +193,8 @@ local function say(msg)
     windower.add_to_chat(207, ('%s: %s'):format(_addon.name, msg))
 end
 
-function varclean()
-    for _, def in ipairs(MODES) do m[def.key] = false end
+-- Clears transient automation state (cooldowns, chosen weaponskills); modes are untouched
+function reset_state()
     st = {
         disabled = false, amthree = false, tagin = false, nuking = false, started = false,
         wsdelay = false, tpdelay = false, petdelay = false, caffdelay = false,
@@ -202,6 +203,12 @@ function varclean()
     }
     openws, petopen, initws, overws, zergws, aoews, automb = nil, nil, nil, nil, nil, nil, nil
     autosc, petsc = nil, nil
+end
+
+-- Turns every mode off and starts fresh
+function varclean()
+    for _, def in ipairs(MODES) do m[def.key] = false end
+    reset_state()
     jobvar()
 end
 
@@ -212,6 +219,7 @@ default = {}
 default.Show = {burst=ALL_JOBS, pet=S{'BST','SMN'}, props=ALL_JOBS, spell=S{'SCH','BLU'}, step=ALL_JOBS, timer=ALL_JOBS, weapon=ALL_JOBS}
 default.UpdateFrequency = 0.2
 default.aeonic = false
+default.keep_modes = true -- modes stay on across zone changes
 default.display = {pos = {x = 400, y = 300}}
 default.modes   = {show = true, anchored = true, pos = {x = 400, y = 270}}
 default.style   = {font = 'Arial', font_size = 10, bar_width = 220, max_rows = 8}
@@ -221,19 +229,128 @@ local BOX_STEPS = {0, 10, 25, 50, 75, 100}
 
 settings = config.load(default)
 
+-- ---------------------------------------------------------------------------
+-- Job setup (data/<Character>_jobs.lua)
+-- ---------------------------------------------------------------------------
+jobdata = nil
+local char_name
+
+-- The job settings are globals that the rest of the addon reads
+local job_globals = {
+    clear = function()
+        defaultws, tpws, spamws, cleavews, starterws, preferws = {}, {}, {}, {}, {}, {}
+        chainaffws, petws, amws = nil, nil, nil
+        fastcast, nukeswap = 0, ''
+    end,
+    read = function()
+        return {defaultws = defaultws, tpws = tpws, spamws = spamws, cleavews = cleavews,
+                starterws = starterws, preferws = preferws, chainaffws = chainaffws, petws = petws,
+                amws = amws, fastcast = fastcast, nukeswap = nukeswap}
+    end,
+    read_general = function()
+        return {bursttime = bursttime, tagdelay = tagdelay, interval = interval,
+                bstrecast = bstrecast, smnrecast = smnrecast}
+    end,
+    set_job = function(job) info.job = job end,
+}
+
+-- Loads this job's lists into the globals (replaces the old hand-written jobvar())
+function jobvar()
+    if info.job == nil then
+        local p = windower.ffxi.get_player()
+        if p then info.job, info.player = p.main_job, p.id end
+    end
+    job_globals.clear()
+    local j = jobdata and jobdata.jobs[info.job] or {}
+    for _, key in ipairs(jobs.LISTS) do
+        local list = jobs.copy_list(j[key])
+        if key == 'chainaffws' or key == 'petws' then
+            if #list > 0 then if key == 'chainaffws' then chainaffws = list else petws = list end end
+        else
+            if key == 'defaultws' then defaultws = list
+            elseif key == 'tpws' then tpws = list
+            elseif key == 'spamws' then spamws = list
+            elseif key == 'cleavews' then cleavews = list
+            elseif key == 'starterws' then starterws = list
+            elseif key == 'preferws' then preferws = list end
+        end
+    end
+    amws = j.amws
+    fastcast = tonumber(j.fastcast) or 0
+    nukeswap = j.nukeswap or ''
+    local g = jobdata and jobdata.general or {}
+    for _, d in ipairs(jobs.GENERAL) do
+        local v = tonumber(g[d.key]) or d.default
+        if d.key == 'bursttime' then bursttime = v
+        elseif d.key == 'tagdelay' then tagdelay = v
+        elseif d.key == 'interval' then interval = v
+        elseif d.key == 'bstrecast' then bstrecast = v
+        elseif d.key == 'smnrecast' then smnrecast = v end
+    end
+    current_frame = current_frame or 0
+end
+
+-- Builds data/<Character>_jobs.lua from an old-style config file
+local function convert_from(path)
+    local job = info.job
+    local data, err = jobs.convert(path, job_globals)
+    info.job = job
+    if not data then return nil, err end
+    local ok, werr = jobs.save(data, char_name)
+    if not ok then return nil, werr end
+    return data
+end
+
+local function load_jobdata()
+    local data, err = jobs.load(char_name)
+    if data then
+        jobdata = data
+        return true
+    end
+    if err ~= 'missing' then
+        say('Could not read data/' .. char_name .. '_jobs.lua: ' .. tostring(err))
+        say('Fix the file, or delete it and //sc reload to rebuild it.')
+        return false
+    end
+    -- First run on this version: convert the old <Character>.lua, or start from the template
+    local legacy = jobs.legacy_path(char_name)
+    local from_legacy = jobs.exists(legacy)
+    data, err = convert_from(from_legacy and legacy or jobs.template_path())
+    if not data then
+        say('Could not set up your job file: ' .. tostring(err))
+        return false
+    end
+    jobdata = data
+    if from_legacy then
+        say(('Converted %s.lua to data/%s_jobs.lua. Your old file is untouched.'):format(char_name, char_name))
+    else
+        say(('Created data/%s_jobs.lua with default weapon skills.'):format(char_name))
+    end
+    return true
+end
+
 local function check_conf()
     if not windower.ffxi.get_info().logged_in then
         print('You have to be logged in to use this addon.')
         return false
     end
-    local char_name = windower.ffxi.get_player().name
-    local conf_file = file.new('\\' .. char_name .. '.lua')
-    if not conf_file:exists() then
-        conf_file:create()
-        conf_file:write(file.read('data/\\auto.lua'))
+    char_name = windower.ffxi.get_player().name
+    return load_jobdata()
+end
+
+-- //sc import: rebuild the job file from <Character>.lua again
+local function import_legacy()
+    local legacy = jobs.legacy_path(char_name)
+    if not jobs.exists(legacy) then
+        return say(('No %s.lua found in the addon folder to import.'):format(char_name))
     end
-    require(char_name)
-    return true
+    jobs.backup(char_name)
+    local data, err = convert_from(legacy)
+    if not data then return say('Import failed: ' .. tostring(err)) end
+    jobdata = data
+    jobvar()
+    check_sc()
+    say(('Imported %s.lua. Previous job file saved as data/%s_jobs.backup.lua.'):format(char_name, char_name))
 end
 
 -- ===========================================================================
@@ -1196,7 +1313,7 @@ local HELP = {
     ' Display: move | modes [attach] | box [modes] [off|10|25|50|75|100] | box autohide',
     '          font <name> | size <n> | width <n> | save [all]',
     '          burst | props | step | timer | weapon | spell | pet | aeonic',
-    ' Main:    auto | spam | cleave | autonuke | status | reload',
+    ' Main:    auto | spam | cleave | autonuke | status | reload | keepmodes | import',
     ' Modify:  mb | am | buddy | prefer | strict | endless | ultimate | open | close',
     '          starter | melee | ranged | light | dark | ongo | chaff | innin | yonin',
     '          whilecasting | whilereadies | ignore <name> | watch <name>',
@@ -1255,6 +1372,14 @@ windower.register_event('addon command', function(cmd, ...)
         if on then settings.Show[cmd]:remove(info.job) else settings.Show[cmd]:add(info.job) end
         config.save(settings)
         say(('%s info will no%s be displayed on %s.'):format(cmd, on and ' longer' or 'w', info.job))
+
+    elseif cmd == 'keepmodes' then
+        settings.keep_modes = not settings.keep_modes
+        config.save(settings)
+        say('Modes ' .. (settings.keep_modes and 'stay on' or 'reset') .. ' when you zone.')
+
+    elseif cmd == 'import' then
+        import_legacy()
 
     elseif cmd == 'aeonic' then
         settings.aeonic = not settings.aeonic
@@ -1326,7 +1451,11 @@ windower.register_event('job change', function(job)
 end)
 
 windower.register_event('zone change', function()
-    varclean()
+    if settings.keep_modes then
+        reset_state()
+    else
+        varclean()
+    end
 end)
 
 windower.register_event('load', function()

@@ -11,9 +11,9 @@ SkillchainsPlus tracks skillchain properties on your target and shows the open w
 
 ## Installation
 
-1. Copy the whole folder to `Windower/addons/SkillchainsPlus/`. You need every file: `SkillchainsPlus.lua`, `display.lua`, `nukes.lua`, `skills.lua`, `images/`, and `data/`.
+1. Copy the whole folder to `Windower/addons/SkillchainsPlus/`. You need every file: `SkillchainsPlus.lua`, `display.lua`, `jobs.lua`, `nukes.lua`, `skills.lua`, `images/`, and `data/`.
 2. `//lua load skillchainsplus`
-3. On first load, the addon creates `<YourCharacter>.lua` in the addon folder from `data/auto.lua`. Edit that file to set each job's weapon skills (see [Job configuration](#job-configuration)).
+3. On first load, the addon creates `data/<YourCharacter>_jobs.lua`, your job setup file (see [Job configuration](#job-configuration)). If you used an earlier version, your old `<YourCharacter>.lua` is converted into it automatically.
 
 ---
 
@@ -71,6 +71,8 @@ SC+  AUTO  BUDDY  MB
 | `//sc autonuke` | Casts a magic burst during the burst window |
 | `//sc status` | Lists active modes in chat |
 | `//sc reload` | Reloads the addon and resets all modes |
+| `//sc keepmodes` | Toggles whether modes stay on when you zone (on by default) |
+| `//sc import` | Rebuilds your job setup file from your old `<YourCharacter>.lua` |
 
 ### Modifiers
 
@@ -124,7 +126,7 @@ When buddy mode is on, each of your characters tells the others when its Afterma
 
 ## Job configuration
 
-Your `<YourCharacter>.lua` defines the following for each job:
+`data/<YourCharacter>_jobs.lua` defines the following for each job:
 
 | Setting | Used for |
 |---|---|
@@ -140,7 +142,7 @@ Your `<YourCharacter>.lua` defines the following for each job:
 
 Each list is checked in order, and the first one you can use right now is picked. You can list several weapon skills to cover different weapons.
 
-The bottom of the file also sets `fastcast` (the delay before an autonuke), `bursttime`, `tagdelay` and `nukeswap`, a GearSwap command to send before a magic burst.
+Each job can also set `fastcast` (the delay before an autonuke) and `nukeswap` (a GearSwap command to send before a magic burst). Shared timings such as `bursttime` and `tagdelay` are in the `general` section. After editing, run `//sc reload`.
 
 ---
 

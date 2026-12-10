@@ -38,15 +38,15 @@ The display is always on. Automation does nothing until you turn on a mode such 
 ## 2. Installing and first run
 
 1. Put the addon in `Windower\addons\SkillchainsPlus\`. Either clone the repo there or copy every file and folder:
-   `SkillchainsPlus.lua`, `display.lua`, `nukes.lua`, `skills.lua`, `images\`, `data\`.
+   `SkillchainsPlus.lua`, `display.lua`, `jobs.lua`, `nukes.lua`, `skills.lua`, `images\`, `data\`.
 2. In game, type `//lua load skillchainsplus`.
    To load it on every login, add `lua load skillchainsplus` to `Windower\scripts\init.txt`.
-3. On first load the addon creates **`<YourCharacter>.lua`** in the addon folder, copied from `data\auto.lua`. This is your **job configuration file**, where you choose the weapon skills for each job ([section 8](#8-your-job-configuration-file)).
+3. On first load the addon creates **`data\<YourCharacter>_jobs.lua`**, your **job setup file**, where you choose the weapon skills for each job ([section 8](#8-your-job-configuration-file)). It starts from the defaults in `data\auto.lua`, or from your old `<YourCharacter>.lua` if you used an earlier version.
 4. Your display and style settings are saved in `data\settings.xml`, separately for each character.
 
-To update the addon, run `git pull` in the folder (or copy the new files over), then `//sc reload` in game. Updates never overwrite your `<YourCharacter>.lua`.
+To update the addon, run `git pull` in the folder (or copy the new files over), then `//sc reload` in game. Updates never overwrite your job setup file.
 
-> **Modes reset** when you zone, reload or log in. Your configuration file and display settings do not.
+> **Modes stay on** when you zone. They reset when you reload the addon or log in. (`//sc keepmodes` switches to resetting on zone too.) Your job setup and display settings are always kept.
 
 ---
 
@@ -230,28 +230,34 @@ Every mode is a toggle: run the command again to turn it off. Run `//sc status` 
 | `//sc ongo` | Autonuke only bursts Earth-side chains, with earth spells |
 | `//sc ignore <name>` / `//sc watch <name>` | Leave a player out of buddy mode / put them back in |
 | `//sc reload` | Reload the addon (clears all modes) |
+| `//sc keepmodes` | Toggle whether modes stay on when you zone (on by default) |
+| `//sc import` | Rebuild your job setup file from your old `<YourCharacter>.lua` |
 | `//sc help` | Command list in chat |
 
 ---
 
 ## 8. Your job configuration file
 
-`Windower\addons\SkillchainsPlus\<YourCharacter>.lua` holds one section per job:
+`Windower\addons\SkillchainsPlus\data\<YourCharacter>_jobs.lua` holds one section per job:
 
 ```lua
--- THIEF
-
-    if info.job == 'THF' then
-        defaultws = {'Ruthless Stroke','Rudra\'s Storm','Savage Blade'}
-        tpws      = {}
-        spamws    = {'Ruthless Stroke','Rudra\'s Storm','Savage Blade'}
-        cleavews  = {}
-        starterws = {'Rudra\'s Storm'}
-        preferws  = {'Ruthless Stroke','Rudra\'s Storm'}
-        amws      = 'Mandalic Stab'
-        petws     = {}
-    end
+        THF = {
+            defaultws  = {"Ruthless Stroke", "Rudra's Storm", "Savage Blade"},
+            tpws       = {},
+            spamws     = {"Ruthless Stroke", "Rudra's Storm", "Savage Blade"},
+            cleavews   = {},
+            starterws  = {"Rudra's Storm"},
+            preferws   = {"Ruthless Stroke", "Rudra's Storm"},
+            chainaffws = {},
+            petws      = {},
+            amws       = "Mandalic Stab",
+            fastcast   = 0,
+        },
 ```
+
+SkillchainsPlus writes this file itself, and a future version will let you edit it from an in-game window. Until then you can edit it by hand in any text editor.
+
+> **Upgrading from an older version?** Earlier versions used a hand-written `<YourCharacter>.lua` in the addon folder. The first time this version loads, it converts that file into `data\<YourCharacter>_jobs.lua` automatically and leaves the old file untouched. If you later change the old file and want those changes, run `//sc import` (your current job file is saved as `data\<YourCharacter>_jobs.backup.lua` first).
 
 ### What each setting is for
 
@@ -286,23 +292,25 @@ Weapon skills like Last Stand, Jishnu's Radiance, Leaden Salute, Sarv and Termin
 ### Writing names
 
 - Names must match the game exactly, including capitals and punctuation.
-- For names with an apostrophe, either escape it — `'Rudra\'s Storm'` — or use double quotes — `"Rudra's Storm"`.
+- Put each name in double quotes, like the file already does: `"Rudra's Storm"`. Apostrophes then need no special handling.
 - Separate entries with commas.
 
-### Settings at the bottom of the file
+### Other settings in the file
 
 | Setting | What it does |
 |---|---|
-| `fastcast` | Seconds to wait before an autonuke goes off, per job (for gear swaps). Default `0.80` on BLM/NIN/SCH, `0` otherwise |
-| `bursttime` | How close to the end of the window `mb` mode closes, in seconds. Default `1.5` |
-| `tagdelay` | Buddy mode: how long you wait after your turn comes up before acting. Default `0.5` |
-| `interval` | How often automation runs, in seconds. Raise it a little if your PC struggles. Default `0.1` |
-| `bstrecast` / `smnrecast` | Ready / Blood Pact recast used for pet timing |
-| `nukeswap` | A command sent just before every autonuke, e.g. a GearSwap command ([section 9](#9-magic-bursts-autonuke)) |
+| `fastcast` | *(per job)* Seconds to wait before an autonuke goes off, for gear swaps. Default `0.80` on BLM/NIN/SCH, `0` otherwise |
+| `bursttime` *(in `general`)* | How close to the end of the window `mb` mode closes, in seconds. Default `1.5` |
+| `tagdelay` *(in `general`)* | Buddy mode: how long you wait after your turn comes up before acting. Default `0.5` |
+| `interval` *(in `general`)* | How often automation runs, in seconds. Raise it a little if your PC struggles. Default `0.1` |
+| `bstrecast` / `smnrecast` *(in `general`)* | Ready / Blood Pact recast used for pet timing |
+| `nukeswap` | *(per job)* A command sent just before every autonuke, e.g. a GearSwap command ([section 9](#9-magic-bursts-autonuke)) |
 
 ### Applying changes
 
 Save the file, then run `//sc reload` in game. Note that reloading turns every mode off.
+
+If the file has a typo Lua can't read, SkillchainsPlus says so in chat when it loads. Fix the line it names, or delete the file and reload to rebuild it from your old `<YourCharacter>.lua` (or the defaults).
 
 ---
 
@@ -333,12 +341,13 @@ A disabled element is never cast. On multi-element skillchains (like Light) anot
 
 ### Gear swap hook
 
-Set `nukeswap` in your config file to send a command right before each burst. The addon sends it with `input`, so write it the way you'd type it in chat:
+Set `nukeswap` in your job setup file to send a command right before each burst. The addon sends it with `input`, so write it the way you'd type it in chat:
 
 ```lua
-if info.job == 'BLM' then
-  nukeswap = '//gs c set MagicBurst on'   -- example: use your own GearSwap command
-end
+        BLM = {
+            ...
+            nukeswap   = "//gs c set MagicBurst on",   -- example: use your own GearSwap command
+        },
 ```
 
 `fastcast` then sets how many seconds to wait before casting.
@@ -347,9 +356,9 @@ end
 
 ## 10. Blue Mage: Chain Affinity
 
-1. In your config's BLU section, list the physical spells you use with Chain Affinity:
+1. In the `BLU` section of your job setup file, list the physical spells you use with Chain Affinity:
    ```lua
-   chainaffws = {'Vertical Cleave', 'Tail Slap', 'Thrashing Assault', 'Sinker Drill'}
+   chainaffws = {"Vertical Cleave", "Tail Slap", "Thrashing Assault", "Sinker Drill"},
    ```
 2. Set those spells on your BLU.
 3. Turn on `//sc auto` and `//sc chaff`.
@@ -429,7 +438,7 @@ Put these in an in-game macro to trigger the addon by hand:
 ## 16. Troubleshooting
 
 **Nothing happens with auto or spam on.**
-- Did you zone? Zoning turns every mode off. Check with `//sc status`.
+- Did you reload, log in, or turn off `keepmodes` and zone? Those turn modes off. Check with `//sc status`.
 - Are you engaged, within range, and at 1000+ TP?
 - Auto waits until the mob has taken some damage before opening.
 - In buddy mode, is someone else ahead of you on TP?
@@ -461,12 +470,14 @@ Put these in an in-game macro to trigger the addon by hand:
 |---|---|
 | `SkillchainsPlus.lua` | The addon: skillchain tracking, automation and commands |
 | `display.lua` | The on-screen display |
+| `jobs.lua` | Reads and writes your job setup file |
 | `nukes.lua` | Magic burst spell selection and element toggles |
 | `skills.lua` | Skillchain properties of every weapon skill, spell and pet move |
 | `images\` | Bar textures |
-| `data\auto.lua` | Template for new characters' configuration files |
+| `data\auto.lua` | Default weapon skills for new characters |
 | `data\settings.xml` | Display settings, saved per character |
-| `<YourCharacter>.lua` | Your job configuration. Yours to edit |
+| `data\<YourCharacter>_jobs.lua` | Your job setup. Yours to edit |
+| `<YourCharacter>.lua` | Old-style setup from earlier versions. Only read when converting |
 
 ---
 
