@@ -904,7 +904,8 @@ windower.register_event('prerender', function()
     targ_id = targ and targ.id
     local reson = resonating[targ_id]
     local timer = reson and (reson.times - now) or 0
-    local mid_fight = targ and targ.hpp > 0 and targ.hpp < 100
+    -- Any living target counts (training dummies sit at 100% HP the whole time)
+    local mid_fight = targ and targ.hpp > 0
 
     if targ and targ.hpp > 0 and timer > 0 then
         local phase, remaining, frac
@@ -1007,7 +1008,7 @@ windower.register_event('prerender', function()
     if st.debug and m.spam then
         local why
         if not targ then why = 'no target'
-        elseif not mid_fight then why = ('target HP is %d%% (spam waits until it is below 100%%)'):format(targ.hpp)
+        elseif not mid_fight then why = 'target is dead'
         elseif not engaged then why = 'not engaged'
         elseif st.disabled then why = 'a debuff is blocking weapon skills'
         elseif not in_range then why = ('out of range (%.1f / %.1f yalms)'):format(mobdist, wsdist)
@@ -1169,30 +1170,40 @@ local function action_handler(act)
     if actor == info.player and category == 'weaponskill_finish' and st.await_tp then
         st.await_landed = os.clock()
     end
-    local target = actionpacket:get_targets()()
-    local action = target:get_actions()()
-    local message_id = action:get_message_id()
-    local add_effect = action:get_add_effect()
-    local param, resource, action_id, interruption, conclusion = action:get_spell()
-    local ability = skills[resource] and skills[resource][action_id]
+    -- AoE weapon skills hit several targets; every one of them gets the properties
+    local chain_buffed -- Chain buff (e.g. Immanence) is used up once per action, not per target
+    for target in actionpacket:get_targets() do
+        local action = target:get_actions()()
+        if action then
+            local message_id = action:get_message_id()
+            local add_effect = action:get_add_effect()
+            local param, resource, action_id, interruption, conclusion = action:get_spell()
+            local ability = skills[resource] and skills[resource][action_id]
 
-    if add_effect and conclusion and skillchain_ids:contains(add_effect.message_id) then
-        local skillchain = add_effect.animation:ucfirst()
-        local level = sc_info[skillchain].lvl
-        local reson = resonating[target.id]
-        local delay = ability and ability.delay or 3
-        local step = (reson and reson.step or 1) + 1
-        if level == 3 and reson and ability then
-            level = check_props(reson.active, aeonic_prop(ability, actor))
+            if add_effect and conclusion and skillchain_ids:contains(add_effect.message_id) then
+                local skillchain = add_effect.animation:ucfirst()
+                local level = sc_info[skillchain].lvl
+                local reson = resonating[target.id]
+                local delay = ability and ability.delay or 3
+                local step = (reson and reson.step or 1) + 1
+                if level == 3 and reson and ability then
+                    level = check_props(reson.active, aeonic_prop(ability, actor))
+                end
+                apply_properties(target.id, resource, action_id, {skillchain}, delay, step, level == 4)
+            elseif ability and message_id == 2 and buffs[actor] and chain_buffed == nil then
+                chain_buffed = chain_buff(buffs[actor]) and true or false
+                if chain_buffed then
+                    apply_properties(target.id, resource, action_id, aeonic_prop(ability, actor), ability.delay or 3, 1)
+                end
+            elseif ability and (message_ids:contains(message_id) or message_id == 2 and chain_buffed) then
+                apply_properties(target.id, resource, action_id, aeonic_prop(ability, actor), ability.delay or 3, 1)
+            elseif message_id == 529 then
+                apply_properties(target.id, resource, action_id, chainbound[param], 2, 1, false, param)
+            elseif message_id == 100 and buff_dur[param] then
+                buffs[actor] = buffs[actor] or {}
+                buffs[actor][param] = buff_dur[param] + os.time()
+            end
         end
-        apply_properties(target.id, resource, action_id, {skillchain}, delay, step, level == 4)
-    elseif ability and (message_ids:contains(message_id) or message_id == 2 and buffs[actor] and chain_buff(buffs[actor])) then
-        apply_properties(target.id, resource, action_id, aeonic_prop(ability, actor), ability.delay or 3, 1)
-    elseif message_id == 529 then
-        apply_properties(target.id, resource, action_id, chainbound[param], 2, 1, false, param)
-    elseif message_id == 100 and buff_dur[param] then
-        buffs[actor] = buffs[actor] or {}
-        buffs[actor][param] = buff_dur[param] + os.time()
     end
 end
 

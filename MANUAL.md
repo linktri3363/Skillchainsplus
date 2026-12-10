@@ -134,7 +134,7 @@ Roughly ten times a second, SkillchainsPlus checks whether it **can act**:
 
 - you're **engaged**
 - your target is **in weapon skill range** (21 yalms in ranged mode)
-- you aren't **asleep, petrified, stunned, charmed, terrorized or amnesic**
+- you aren't **asleep, petrified, stunned, charmed, terrorized, amnesic or impaired**
 - in buddy mode, it's **your turn** ([section 11](#11-buddy-mode-party-turn-taking))
 - you aren't in the middle of an autonuke
 
@@ -142,7 +142,7 @@ If it can, it does one of the following, depending on the state of your target.
 
 ### No skillchain on the mob → open one
 
-With `auto` on (and `close` off), once the mob has taken some damage:
+With `auto` on (and `close` off):
 
 1. **Starter mode:** if this is the first weapon skill on this target, use `starterws`.
 2. **Over 2000 TP:** use `tpws` if you've set one.
@@ -440,7 +440,6 @@ Put these in an in-game macro to trigger the addon by hand:
 **Nothing happens with auto or spam on.**
 - Did you reload, log in, or turn off `keepmodes` and zone? Those turn modes off. Check with `//sc status`.
 - Are you engaged, within range, and at 1000+ TP?
-- Auto waits until the mob has taken some damage before opening.
 - In buddy mode, is someone else ahead of you on TP?
 
 **It never uses a particular weapon skill.**
