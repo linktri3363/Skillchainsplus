@@ -28,7 +28,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 _addon.author  = 'Ivaar, Cypan, Linktri'
 _addon.command = 'sc'
 _addon.name    = 'SkillchainsPlus'
-_addon.version = '3.1'
+_addon.version = '3.2'
 
 require('luau')
 require('pack')
@@ -40,6 +40,7 @@ skills  = require('skills')
 res     = require('resources')
 Display = require('display')
 jobs    = require('jobs')
+Setup   = require('setup')
 
 -- ===========================================================================
 -- Static data
@@ -222,6 +223,8 @@ default.Show = {burst=ALL_JOBS, pet=S{'BST','SMN'}, props=ALL_JOBS, spell=S{'SCH
 default.UpdateFrequency = 0.2
 default.aeonic = false
 default.keep_modes = true -- modes stay on across zone changes
+default.ui = {pos = {x = 300, y = 150}, font = 'Consolas', font_size = 10, help = true}
+default.learned_ws = {}
 default.lead = 0         -- seconds before the window opens to send the next weapon skill
 default.display = {pos = {x = 400, y = 300}}
 default.modes   = {show = true, anchored = true, pos = {x = 400, y = 270}}
@@ -1225,6 +1228,8 @@ end
 ActionPacket.open_listener(action_handler)
 
 windower.register_event('incoming chunk', function(id, data)
+    -- 0x0AC: ability list update (new weapon equipped) -> remember its weapon skills
+    if id == 0x0AC then coroutine.schedule(Setup.learn, 1) end
     if id == 0x29 and data:unpack('H', 25) == 206 and data:unpack('I', 9) == info.player then
         buffs[info.player][data:unpack('H', 13)] = nil
     elseif id == 0x50 and data:byte(6) == 0 then
@@ -1265,7 +1270,9 @@ local function set_moving(on)
 end
 
 windower.register_event('mouse', function(type, x, y, delta, blocked)
-    if blocked or not moving then return end
+    if blocked then return end
+    if Setup.is_open() and Setup.mouse(type, x, y, delta) then return true end
+    if not moving then return end
     if type == 1 then
         local group = Display:hit(x, y)
         if group then
@@ -1382,6 +1389,7 @@ end
 
 local HELP = {
     'SkillchainsPlus v' .. _addon.version .. ' - //sc <command>',
+    ' Setup:   setup (opens the setup window)',
     ' Display: move | modes [attach] | box [modes] [off|10|25|50|75|100] | box autohide',
     '          font <name> | size <n> | width <n> | save [all]',
     '          burst | props | step | timer | weapon | spell | pet | aeonic',
@@ -1408,6 +1416,9 @@ windower.register_event('addon command', function(cmd, ...)
         for _, key in ipairs(COMBOS[cmd]) do
             if not m[key] then toggle_mode(key) end
         end
+
+    elseif cmd == 'setup' or cmd == 'ui' then
+        Setup.toggle()
 
     elseif cmd == 'move' then
         set_moving(not moving)
@@ -1517,6 +1528,9 @@ windower.register_event('addon command', function(cmd, ...)
         end
     end
     -- Element toggles and *mb commands are handled in nukes.lua
+    if cmd ~= 'setup' and cmd ~= 'ui' and Setup.is_open() then
+        coroutine.schedule(Setup.refresh, 0.2)
+    end
 end)
 
 -- ===========================================================================
@@ -1533,6 +1547,7 @@ windower.register_event('job change', function(job)
         chainaffws, petws = nil, nil
         jobvar()
         check_sc()
+        Setup.learn()
     end
 end)
 
@@ -1570,6 +1585,7 @@ windower.register_event('logout', function()
     shutdown()
     check_weapon = nil
     info, resonating, buffs = {}, {}, {}
+    Setup.close()
     Display:clear()
     Display.modes:hide()
 end)
@@ -1584,6 +1600,7 @@ local function start()
     buffs[info.player] = buffs[info.player] or {}
     varclean()
     check_sc()
+    Setup.learn()
 end
 
 windower.register_event('login', function()
@@ -1591,4 +1608,37 @@ windower.register_event('login', function()
 end)
 
 Display:init(settings)
+
+local ELEMENT_VARS = {Fire = function() return Fire end, Ice = function() return Ice end,
+    Wind = function() return Wind end, Earth = function() return Earth end,
+    Thunder = function() return Thunder end, Water = function() return Water end,
+    Lightness = function() return Lightness end, Darkness = function() return Darkness end}
+
+Setup.init({
+    settings = settings,
+    m = m,
+    skills = skills,
+    say = say,
+    check_props = check_props,
+    prop_color = Display.prop_color,
+    jobdata = function() return jobdata end,
+    current_job = function() return info.job end,
+    mode_def = function(key) return MODE[key] end,
+    toggle_mode = toggle_mode,
+    toggle_keepmodes = function()
+        settings.keep_modes = not settings.keep_modes
+        config.save(settings)
+        say('Modes ' .. (settings.keep_modes and 'stay on' or 'reset') .. ' when you zone.')
+    end,
+    element_on = function(var) local f = ELEMENT_VARS[var]; return not f or f() ~= 1 end,
+    save_jobs = function(job)
+        local ok, err = jobs.save(jobdata, char_name)
+        if not ok then say('Could not save your job file: ' .. tostring(err)) end
+        if job == info.job then
+            jobvar()
+            check_sc()
+        end
+    end,
+})
+
 start()

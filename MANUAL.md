@@ -38,7 +38,7 @@ The display is always on. Automation does nothing until you turn on a mode such 
 ## 2. Installing and first run
 
 1. Put the addon in `Windower\addons\SkillchainsPlus\`. Either clone the repo there or copy every file and folder:
-   `SkillchainsPlus.lua`, `display.lua`, `jobs.lua`, `nukes.lua`, `skills.lua`, `images\`, `data\`.
+   `SkillchainsPlus.lua`, `display.lua`, `jobs.lua`, `setup.lua`, `linkui.lua`, `nukes.lua`, `skills.lua`, `images\`, `data\`.
 2. In game, type `//lua load skillchainsplus`.
    To load it on every login, add `lua load skillchainsplus` to `Windower\scripts\init.txt`.
 3. On first load the addon creates **`data\<YourCharacter>_jobs.lua`**, your **job setup file**, where you choose the weapon skills for each job ([section 8](#8-your-job-configuration-file)). It starts from the defaults in `data\auto.lua`, or from your old `<YourCharacter>.lua` if you used an earlier version.
@@ -229,6 +229,7 @@ Every mode is a toggle: run the command again to turn it off. Run `//sc status` 
 | `//sc innin` / `//sc yonin` | Turn to stay behind / in front of the mob ([section 13](#13-innin-and-yonin-facing)) |
 | `//sc ongo` | Autonuke only bursts Earth-side chains, with earth spells |
 | `//sc ignore <name>` / `//sc watch <name>` | Leave a player out of buddy mode / put them back in |
+| `//sc setup` | Open or close the setup window ([section 8](#8-your-job-configuration-file)) |
 | `//sc reload` | Reload the addon (clears all modes) |
 | `//sc keepmodes` | Toggle whether modes stay on when you zone (on by default) |
 | `//sc import` | Rebuild your job setup file from your old `<YourCharacter>.lua` |
@@ -255,7 +256,29 @@ Every mode is a toggle: run the command again to turn it off. Run `//sc status` 
         },
 ```
 
-SkillchainsPlus writes this file itself, and a future version will let you edit it from an in-game window. Until then you can edit it by hand in any text editor.
+SkillchainsPlus writes this file itself. The easiest way to change it is the setup window (below); you can also edit it by hand in any text editor.
+
+### The setup window
+
+Type `//sc setup` to open it. Drag the title bar to move it, `?` shows or hides the instructions, `X` closes it.
+
+**Job Setup tab**
+
+- **Pick a job** with `<` and `>`, or click **My job** for the job you're on now. You can set up any job from any job.
+- **Left:** the weapon skills you have on that job, grouped by weapon type, with their skillchain properties in short form (e.g. `Liq Imp Frg`). Scroll with the mouse wheel. On BLU there's also a **Blue Magic** list, and on BST/SMN a **Pet moves** list.
+- **Right:** that job's lists — Opener, Opener 2000+ TP, Preferred closers, Spam, Cleave (AoE), Starter, Aftermath Lv.3, plus Chain Affinity on BLU and Pet moves on BST/SMN.
+- **To add:** click a weapon skill on the left (it turns gold), then click a list. Click more lists to add the same one elsewhere. Right-click anywhere or click it again to put it down.
+- **To remove:** click a weapon skill in a list.
+- **To change the order:** right-click a weapon skill in a list to move it one place earlier. Order matters: the first one you can use wins.
+- **Skillchain combos:** hover any weapon skill on the left. The bottom of the window lists every skillchain it makes with your other weapon skills — what it makes when used **first**, and what it makes when used **second** — highest level first. It's the quickest way to choose an opener and preferred closers that actually chain.
+
+Changes save immediately and take effect straight away if you're on that job.
+
+**Where the weapon skills come from:** the game only tells the addon about the weapon skills of the weapon in your hand. SkillchainsPlus remembers every one it sees, per job, so equip each weapon you use once on a job and they'll all appear. Weapon skills already in your lists always show.
+
+**Session tab**
+
+Every mode from [section 7](#7-modes-reference) as a button (green = on), the magic burst elements for autonuke, and **Keep modes on zone**. Clicking a button does the same as typing its `//sc` command.
 
 > **Upgrading from an older version?** Earlier versions used a hand-written `<YourCharacter>.lua` in the addon folder. The first time this version loads, it converts that file into `data\<YourCharacter>_jobs.lua` automatically and leaves the old file untouched. If you later change the old file and want those changes, run `//sc import` (your current job file is saved as `data\<YourCharacter>_jobs.backup.lua` first).
 
@@ -470,6 +493,8 @@ Put these in an in-game macro to trigger the addon by hand:
 | `SkillchainsPlus.lua` | The addon: skillchain tracking, automation and commands |
 | `display.lua` | The on-screen display |
 | `jobs.lua` | Reads and writes your job setup file |
+| `setup.lua` | The setup window |
+| `linkui.lua` | Shared window toolkit (same as MacroBuilder, bluGuide and Forge) |
 | `nukes.lua` | Magic burst spell selection and element toggles |
 | `skills.lua` | Skillchain properties of every weapon skill, spell and pet move |
 | `images\` | Bar textures |

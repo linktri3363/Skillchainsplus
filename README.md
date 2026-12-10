@@ -11,11 +11,20 @@ SkillchainsPlus tracks skillchain properties on your target and shows the open w
 
 ## Installation
 
-1. Copy the whole folder to `Windower/addons/SkillchainsPlus/`. You need every file: `SkillchainsPlus.lua`, `display.lua`, `jobs.lua`, `nukes.lua`, `skills.lua`, `images/`, and `data/`.
+1. Copy the whole folder to `Windower/addons/SkillchainsPlus/`. You need every file: `SkillchainsPlus.lua`, `display.lua`, `jobs.lua`, `setup.lua`, `linkui.lua`, `nukes.lua`, `skills.lua`, `images/`, and `data/`.
 2. `//lua load skillchainsplus`
 3. On first load, the addon creates `data/<YourCharacter>_jobs.lua`, your job setup file (see [Job configuration](#job-configuration)). If you used an earlier version, your old `<YourCharacter>.lua` is converted into it automatically.
 
 ---
+
+## Setup window
+
+`//sc setup` opens a window for setting everything up without editing files.
+
+- **Job Setup:** pick each job's weapon skills by clicking. Click a weapon skill on the left, then a list on the right (Opener, Preferred closers, Spam, Cleave…) to add it. Click one in a list to remove it; right-click it to move it earlier. **Hover any weapon skill to see every skillchain it makes with your other weapon skills**, in both orders, highest level first.
+- **Session:** every mode, the magic burst elements and the zone setting as on/off buttons.
+
+The weapon skill list shows the ones you've had on each job. The game only reveals the weapon skills for the weapon in your hand, so equip each weapon once on a job and SkillchainsPlus remembers them.
 
 ## The display
 
