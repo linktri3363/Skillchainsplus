@@ -1170,9 +1170,11 @@ local function action_handler(act)
     if actor == info.player and category == 'weaponskill_finish' and st.await_tp then
         st.await_landed = os.clock()
     end
-    -- AoE weapon skills hit several targets; every one of them gets the properties
-    local chain_buffed -- Chain buff (e.g. Immanence) is used up once per action, not per target
-    for target in actionpacket:get_targets() do
+    -- Only the primary target (the first one in the packet) takes skillchain properties.
+    -- AoE weapon skills damage the others, but skillchains never happen on them.
+    local chain_buffed -- Chain buff (e.g. Immanence) is used up once per action
+    local next_target = actionpacket:get_targets()
+    for target in function() local t = next_target(); next_target = function() end; return t end do
         local action = target:get_actions()()
         if action then
             local message_id = action:get_message_id()
