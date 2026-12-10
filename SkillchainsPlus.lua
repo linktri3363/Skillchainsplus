@@ -222,6 +222,7 @@ default.Show = {burst=ALL_JOBS, pet=S{'BST','SMN'}, props=ALL_JOBS, spell=S{'SCH
 default.UpdateFrequency = 0.2
 default.aeonic = false
 default.keep_modes = true -- modes stay on across zone changes
+default.lead = 0         -- seconds before the window opens to send the next weapon skill
 default.display = {pos = {x = 400, y = 300}}
 default.modes   = {show = true, anchored = true, pos = {x = 400, y = 270}}
 default.style   = {font = 'Arial', font_size = 10, bar_width = 220, max_rows = 8}
@@ -912,7 +913,7 @@ windower.register_event('prerender', function()
                 reson.entries = collect_entries(reson)
                 autosc, petsc = choose_closer(reson.entries)
             end
-            if m.auto and can_act and not m.open and now > reson.delay then
+            if m.auto and can_act and not m.open and now > reson.delay - (tonumber(settings.lead) or 0) then
                 if not m.mb then
                     if st.amthree then
                         keep_aftermath(tp)
@@ -1000,7 +1001,7 @@ windower.register_event('prerender', function()
 
     -- Spam / cleave. If the last weapon skill left properties that are still in their red
     -- "Wait" phase, hold until the window opens so back-to-back weapon skills still chain.
-    local in_wait = reson and not reson.closed and timer > 0 and now < reson.delay
+    local in_wait = reson and not reson.closed and timer > 0 and now < reson.delay - (tonumber(settings.lead) or 0)
 
     -- //sc debug: say in chat why spam is holding, whenever the reason changes
     if st.debug and m.spam then
@@ -1422,6 +1423,15 @@ windower.register_event('addon command', function(cmd, ...)
         settings.keep_modes = not settings.keep_modes
         config.save(settings)
         say('Modes ' .. (settings.keep_modes and 'stay on' or 'reset') .. ' when you zone.')
+
+    elseif cmd == 'lead' then
+        local n = tonumber(args[1])
+        if not n or n < 0 or n > 3 then
+            return say(('Lead is %.1fs. Usage: //sc lead <0-3> (seconds before the window opens to send the next weapon skill)'):format(tonumber(settings.lead) or 0))
+        end
+        settings.lead = n
+        config.save(settings)
+        say(('Next weapon skill is now sent %.1fs before the window opens.'):format(n))
 
     elseif cmd == 'debug' then
         st.debug = not st.debug
