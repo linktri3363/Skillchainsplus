@@ -22,7 +22,10 @@ SkillchainsPlus tracks skillchain properties on your target and shows the open w
 `//sc setup` opens a window for setting everything up without editing files.
 
 - **Job Setup:** pick each job's weapon skills by clicking. Click a weapon skill on the left, then a list on the right (Opener, Preferred closers, Spam, Cleave…) to add it. Click one in a list to remove it; right-click it to move it earlier. **Hover any weapon skill to see every skillchain it makes with your other weapon skills**, in both orders, highest level first.
-- **Session:** every mode, the magic burst elements and the zone setting as on/off buttons.
+- **Planner:** explore skillchains with *any* weapon skills, not just yours.
+  - *Build a chain:* pick a weapon type and weapon skill for step 1, then step 2 (and 3). Each list shows what every weapon skill of that type would make after the step before, best first.
+  - *Find weapon skills:* pick a skillchain (Light, Fusion, Distortion…) and two or three weapon types, and see every combination that makes it. Ones you have are listed first.
+- **Session:** every mode, the magic burst elements and the zone setting as on/off buttons. Hover a button to read what it does.
 
 The weapon skill list shows the ones you've had on each job. The game only reveals the weapon skills for the weapon in your hand, so equip each weapon once on a job and SkillchainsPlus remembers them.
 

@@ -276,9 +276,18 @@ Changes save immediately and take effect straight away if you're on that job.
 
 **Where the weapon skills come from:** the game only tells the addon about the weapon skills of the weapon in your hand. SkillchainsPlus remembers every one it sees, per job, so equip each weapon you use once on a job and they'll all appear. Weapon skills already in your lists always show.
 
+**Planner tab**
+
+For planning chains with any weapon skills in the game, including ones you don't have yet.
+
+- **Build a chain:** three columns, one per step. In each, pick a weapon type with `<` and `>`, then click a weapon skill. Columns 2 and 3 show what every weapon skill of that type would make after the step before, best first (`-` means it wouldn't chain). The bar at the bottom shows the whole chain, e.g. *Ruthless Stroke > Savage Blade = Lv.2 Fusion > …*.
+- **Find weapon skills:** click the skillchain you want (Light, Darkness, Fusion, Fragmentation…), then pick the weapon type for weapon 1 and weapon 2. Every combination that makes it is listed. **Add weapon 3** looks for three-step chains that *end* in it instead (the middle skillchain is shown). Weapon skills you have on your current job are listed first, in white.
+
+Scroll any list with the mouse wheel.
+
 **Session tab**
 
-Every mode from [section 7](#7-modes-reference) as a button (green = on), the magic burst elements for autonuke, and **Keep modes on zone**. Clicking a button does the same as typing its `//sc` command.
+Every mode from [section 7](#7-modes-reference) as a button (green = on), the magic burst elements for autonuke, and **Keep modes on zone**. Clicking a button does the same as typing its `//sc` command. Hover a button and the box at the bottom explains what it does.
 
 > **Upgrading from an older version?** Earlier versions used a hand-written `<YourCharacter>.lua` in the addon folder. The first time this version loads, it converts that file into `data\<YourCharacter>_jobs.lua` automatically and leaves the old file untouched. If you later change the old file and want those changes, run `//sc import` (your current job file is saved as `data\<YourCharacter>_jobs.backup.lua` first).
 
