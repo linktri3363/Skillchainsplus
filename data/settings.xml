@@ -2,13 +2,13 @@
 <settings>
     <global>
         <Show>
-            <burst>BST,GEO,WHM,DRG,NIN,COR,SCH,DRK,DNC,BLM,RDM,RNG,PUP,SAM,RUN,MNK,WAR,THF,SMN,BRD,PLD,BLU</burst>
+            <burst>BST,GEO,WHM,DRG,NIN,COR,BLU,DRK,DNC,BLM,RDM,RNG,PUP,MNK,RUN,SAM,WAR,THF,SMN,BRD,PLD,SCH</burst>
             <pet>BST,SMN</pet>
-            <props>BST,GEO,WHM,DRG,NIN,COR,SCH,DRK,DNC,BLM,RDM,RNG,PUP,SAM,RUN,MNK,WAR,THF,SMN,BRD,PLD,BLU</props>
+            <props>BST,GEO,WHM,DRG,NIN,COR,BLU,DRK,DNC,BLM,RDM,RNG,PUP,MNK,RUN,SAM,WAR,THF,SMN,BRD,PLD,SCH</props>
             <spell>SCH,BLU</spell>
-            <step>BST,GEO,WHM,DRG,NIN,COR,SCH,DRK,DNC,BLM,RDM,RNG,PUP,SAM,RUN,MNK,WAR,THF,SMN,BRD,PLD,BLU</step>
-            <timer>BST,GEO,WHM,DRG,NIN,COR,SCH,DRK,DNC,BLM,RDM,RNG,PUP,SAM,RUN,MNK,WAR,THF,SMN,BRD,PLD,BLU</timer>
-            <weapon>BST,GEO,WHM,DRG,NIN,COR,SCH,DRK,DNC,BLM,RDM,RNG,PUP,SAM,RUN,MNK,WAR,THF,SMN,BRD,PLD,BLU</weapon>
+            <step>BST,GEO,WHM,DRG,NIN,COR,BLU,DRK,DNC,BLM,RDM,RNG,PUP,MNK,RUN,SAM,WAR,THF,SMN,BRD,PLD,SCH</step>
+            <timer>BST,GEO,WHM,DRG,NIN,COR,BLU,DRK,DNC,BLM,RDM,RNG,PUP,MNK,RUN,SAM,WAR,THF,SMN,BRD,PLD,SCH</timer>
+            <weapon>BST,GEO,WHM,DRG,NIN,COR,BLU,DRK,DNC,BLM,RDM,RNG,PUP,MNK,RUN,SAM,WAR,THF,SMN,BRD,PLD,SCH</weapon>
         </Show>
         <UpdateFrequency>0.2</UpdateFrequency>
         <aeonic>false</aeonic>
@@ -60,7 +60,9 @@
         <keep_modes>true</keep_modes>
         <lead>0</lead>
         <learned_ws>
+            <BLU>16,17,18,19,20,21,22,23,24,25,29,30,31,224,232</BLU>
             <DNC>16,17,18,19,20,21,22,23,24,25,29,30,31,224,232</DNC>
+            <dnc>16,17,18,19,20,21,22,23,24,25,29,30,31,224,232</dnc>
         </learned_ws>
         <modes>
             <anchored>true</anchored>
@@ -93,6 +95,9 @@
                 <y>371.40013122559</y>
             </pos>
         </display>
+        <learned_ws>
+            <BLU>16,17,18,19,20,21,22,23,24,25,29,30,31,32,33,34,35,36,37,38,39,40,42,46,47,224,225,226,232</BLU>
+        </learned_ws>
         <modes>
             <anchored>false</anchored>
             <pos>
@@ -102,8 +107,8 @@
         </modes>
         <ui>
             <pos>
-                <x>139.24957275391</x>
-                <y>342.95623779297</y>
+                <x>135.40386962891</x>
+                <y>306.05624389649</y>
             </pos>
         </ui>
     </linktri>
