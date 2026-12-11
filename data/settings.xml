@@ -2,17 +2,18 @@
 <settings>
     <global>
         <Show>
-            <burst>BST,GEO,WHM,DRG,NIN,COR,BLU,DRK,DNC,BLM,RDM,RNG,PUP,MNK,RUN,SAM,WAR,THF,SMN,BRD,PLD,SCH</burst>
+            <burst>BST,GEO,WHM,DRG,NIN,COR,SCH,DRK,DNC,BLM,RDM,RNG,PUP,SAM,RUN,MNK,WAR,THF,SMN,BRD,PLD,BLU</burst>
             <pet>BST,SMN</pet>
-            <props>BST,GEO,WHM,DRG,NIN,COR,BLU,DRK,DNC,BLM,RDM,RNG,PUP,MNK,RUN,SAM,WAR,THF,SMN,BRD,PLD,SCH</props>
+            <props>BST,GEO,WHM,DRG,NIN,COR,SCH,DRK,DNC,BLM,RDM,RNG,PUP,SAM,RUN,MNK,WAR,THF,SMN,BRD,PLD,BLU</props>
             <spell>SCH,BLU</spell>
-            <step>BST,GEO,WHM,DRG,NIN,COR,BLU,DRK,DNC,BLM,RDM,RNG,PUP,MNK,RUN,SAM,WAR,THF,SMN,BRD,PLD,SCH</step>
-            <timer>BST,GEO,WHM,DRG,NIN,COR,BLU,DRK,DNC,BLM,RDM,RNG,PUP,MNK,RUN,SAM,WAR,THF,SMN,BRD,PLD,SCH</timer>
-            <weapon>BST,GEO,WHM,DRG,NIN,COR,BLU,DRK,DNC,BLM,RDM,RNG,PUP,MNK,RUN,SAM,WAR,THF,SMN,BRD,PLD,SCH</weapon>
+            <step>BST,GEO,WHM,DRG,NIN,COR,SCH,DRK,DNC,BLM,RDM,RNG,PUP,SAM,RUN,MNK,WAR,THF,SMN,BRD,PLD,BLU</step>
+            <timer>BST,GEO,WHM,DRG,NIN,COR,SCH,DRK,DNC,BLM,RDM,RNG,PUP,SAM,RUN,MNK,WAR,THF,SMN,BRD,PLD,BLU</timer>
+            <weapon>BST,GEO,WHM,DRG,NIN,COR,SCH,DRK,DNC,BLM,RDM,RNG,PUP,SAM,RUN,MNK,WAR,THF,SMN,BRD,PLD,BLU</weapon>
         </Show>
         <UpdateFrequency>0.2</UpdateFrequency>
         <aeonic>false</aeonic>
         <box>
+            <autohide>false</autohide>
             <main>0</main>
             <modes>0</modes>
         </box>
@@ -56,6 +57,11 @@
                 </stroke>
             </text>
         </display>
+        <keep_modes>true</keep_modes>
+        <lead>0</lead>
+        <learned_ws>
+            <DNC>16,17,18,19,20,21,22,23,24,25,29,30,31,224,232</DNC>
+        </learned_ws>
         <modes>
             <anchored>true</anchored>
             <pos>
@@ -70,6 +76,15 @@
             <font_size>10</font_size>
             <max_rows>8</max_rows>
         </style>
+        <ui>
+            <font>Consolas</font>
+            <font_size>10</font_size>
+            <help>true</help>
+            <pos>
+                <x>300</x>
+                <y>150</y>
+            </pos>
+        </ui>
     </global>
     <linktri>
         <display>
@@ -85,5 +100,11 @@
                 <y>356.01261901856</y>
             </pos>
         </modes>
+        <ui>
+            <pos>
+                <x>139.24957275391</x>
+                <y>342.95623779297</y>
+            </pos>
+        </ui>
     </linktri>
 </settings>
