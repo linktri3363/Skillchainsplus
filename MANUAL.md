@@ -28,7 +28,7 @@ This manual covers SkillchainsPlus from install to advanced setup: what the disp
 
 SkillchainsPlus has two halves:
 
-- **A display.** It watches every weapon skill, spell and ability that lands on your target. When one starts or continues a skillchain, it shows the skillchain window, the properties in play, the magic-burst elements, and which of your weapon skills can continue the chain.
+- **A display.** It watches the weapon skills, spells and abilities that you, your party and alliance (trusts and pets included) land on your target. Anyone outside your alliance is ignored. When one starts or continues a skillchain, it shows the skillchain window, the properties in play, the magic-burst elements, and which of your weapon skills can continue the chain.
 - **Automation (optional).** It can use weapon skills for you: opening chains, closing them, spamming one weapon skill, keeping Aftermath up, taking turns with your party, using Chain Affinity on BLU, and casting magic bursts.
 
 The display is always on. Automation does nothing until you turn on a mode such as `//sc auto` or `//sc spam`.

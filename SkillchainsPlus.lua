@@ -28,7 +28,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 _addon.author  = 'Ivaar, Cypan, Linktri'
 _addon.command = 'sc'
 _addon.name    = 'SkillchainsPlus'
-_addon.version = '3.2'
+_addon.version = '3.2.1'
 
 require('luau')
 require('pack')
@@ -61,7 +61,7 @@ local WS_BLOCK = S{2,7,10,14,16,17,19,28,261}
 
 local message_ids    = S{110,185,187,317,802}
 local skillchain_ids = S{288,289,290,291,292,293,294,295,296,297,298,299,300,301,
-                         385,386,387,388,389,390,391,392,393,394,395,396,397,767,768,769,770}
+                         385,386,387,388,389,390,391,392,393,394,395,396,397,398,767,768,769,770}
 local buff_dur = {[163]=40,[164]=30,[470]=60}
 
 local lightchains = S{'Light','Fragmentation','Fusion','Liquefaction','Transfixion','Detonation','Impaction','Radiance'}
@@ -76,7 +76,7 @@ local sc_info = {
     Fragmentation = {'Wind','Lightning', Fusion={3,'Light'}, Distortion={2,'Distortion'}, lvl=2},
     Distortion    = {'Ice','Water', Gravitation={3,'Darkness'}, Fusion={2,'Fusion'}, lvl=2},
     Fusion        = {'Fire','Light', Fragmentation={3,'Light'}, Gravitation={2,'Gravitation'}, lvl=2},
-    Compression   = {'Darkness', Transfixion={1,'Transfixion'}, Detonation={1,'Detonation'}, lvl=1},
+    Compression   = {'Dark', Transfixion={1,'Transfixion'}, Detonation={1,'Detonation'}, lvl=1},
     Liquefaction  = {'Fire', Impaction={2,'Fusion'}, Scission={1,'Scission'}, lvl=1},
     Induration    = {'Ice', Reverberation={2,'Fragmentation'}, Compression={1,'Compression'}, Impaction={1,'Impaction'}, lvl=1},
     Reverberation = {'Water', Induration={1,'Induration'}, Impaction={1,'Impaction'}, lvl=1},
@@ -1177,12 +1177,33 @@ local function apply_properties(target, resource, action_id, properties, delay, 
     end
 end
 
+-- Is this actor you, someone in your party or alliance (trusts included), or one of their pets?
+-- Everyone else is ignored completely: no display, no automation, no magic bursts.
+local PARTY_KEYS = {'p0','p1','p2','p3','p4','p5','a10','a11','a12','a13','a14','a15','a20','a21','a22','a23','a24','a25'}
+local function is_ours(actor_id)
+    if actor_id == info.player then return true end
+    local party = windower.ffxi.get_party() or {}
+    for _, key in ipairs(PARTY_KEYS) do
+        local mob = party[key] and party[key].mob
+        if mob then
+            if mob.id == actor_id then return true end
+            if mob.pet_index and mob.pet_index > 0 then
+                local pet = windower.ffxi.get_mob_by_index(mob.pet_index)
+                if pet and pet.id == actor_id then return true end
+            end
+        end
+    end
+    local pet = windower.ffxi.get_mob_by_target('pet')
+    return pet ~= nil and pet.id == actor_id
+end
+
 local function action_handler(act)
     local actionpacket = ActionPacket.new(act)
     local category = actionpacket:get_category_string()
     if not categories:contains(category) or act.param == 0 then return end
 
     local actor = actionpacket:get_id()
+    if not is_ours(actor) then return end
     if actor == info.player and category == 'weaponskill_finish' and st.await_tp then
         st.await_landed = os.clock()
     end
