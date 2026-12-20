@@ -784,7 +784,7 @@ build_plan = function()
                 win:add_text('pneed:' .. col, x + 4, ry + 4, {text = DIM .. ui.wrap(col == 2 and 'Pick weapon skill 1 first.'
                     or 'Pick weapon skills 1 and 2 (and make a skillchain) first.', ui.chars(COL_W, cfg().font_size), 3) .. '\\cr'})
             else
-                local n = ui.chars(COL_W - 10, cfg().font_size)
+                local n = math.floor((COL_W - 16) / (0.76 * cfg().font_size)) -- the measured width, so full names fit
                 local name_w = n - 19
                 plan.scroll[col] = math.max(0, math.min(plan.scroll[col], #rows - PLAN_ROWS))
                 for r = 1, PLAN_ROWS do
