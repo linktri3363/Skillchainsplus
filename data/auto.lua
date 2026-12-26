@@ -126,7 +126,7 @@ function jobvar()
     if info.job == 'COR' then
         defaultws = {'Leaden Salute'}
         tpws = {}
-        spamws = {}
+        spamws     = {"Savage Blade", "Leaden Salute"},
         cleavews = {}
         starterws = {'Leaden Salute'}
         preferws = {'Leaden Salute'}
