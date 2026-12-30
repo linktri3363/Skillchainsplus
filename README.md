@@ -1,3 +1,7 @@
+> [!CAUTION]
+> # 🛑 DO NOT CONTACT ME IN GAME ABOUT THIRD-PARTY CONTENT OR ADD-ONS 🛑
+> **This means no tells, no party chat, no linkshell chat. Do not bring it up in game at all.**
+
 # SkillchainsPlus
 
 **Skillchain display and automation for Windower 4.**
@@ -6,6 +10,8 @@ Based on Ivaar's *SkillChains*, extended by Cypan, and maintained by Linktri @ A
 > 📖 **New here?** The [User Manual](MANUAL.md) walks through everything end to end: the display, how the automation decides, every mode, and setting up your jobs.
 
 SkillchainsPlus tracks skillchain properties on your target and shows the open window, the burst elements, and every weapon skill you have that can close the chain. You can also let it run skillchains, magic bursts and Chain Affinity for you.
+
+It only tracks actions by **you, your party or alliance, and their pets**. Skillchains by anyone else are ignored.
 
 ---
 
@@ -84,6 +90,7 @@ SC+  AUTO  BUDDY  MB
 | `//sc status` | Lists active modes in chat |
 | `//sc reload` | Reloads the addon and resets all modes |
 | `//sc keepmodes` | Toggles whether modes stay on when you zone (on by default) |
+| `//sc lead <0-3>` | Sends the next weapon skill this many seconds before the window opens (default `0`). With no number, shows the current value |
 | `//sc import` | Rebuilds your job setup file from your old `<YourCharacter>.lua` |
 
 ### Modifiers
@@ -164,6 +171,7 @@ Each job can also set `fastcast` (the delay before an autonuke) and `nukeswap` (
 |---|---|
 | `//sc chaffdebug` | Chain Affinity recast, and which `chainaffws` spells are set |
 | `//sc chaffcoverage` | Skillchain properties your set Chain Affinity spells cover |
+| `//sc debug` | Toggles chat messages saying why spam mode is holding |
 | `//sc allrecasts` | Every active ability recast ID |
 
 ---
